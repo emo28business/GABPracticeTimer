@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>玉手箱｜損切タイマー</title>
+<style>
+:root{color-scheme:dark;--bg:#101518;--panel:#192126;--line:#303c42;--text:#eef4f3;--muted:#9aabae;--mint:#a6f0d2;--red:#ff747d;--gold:#eac583}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Yu Gothic UI","Meiryo",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+main{max-width:1100px;margin:auto;padding:34px 24px 50px}.heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}.eyebrow{font-size:12px;letter-spacing:.18em;color:var(--mint)}h1{font-size:26px;margin:7px 0 0;font-weight:700}.badge{border:1px solid var(--line);border-radius:30px;padding:9px 16px;font-size:13px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}.settings{display:flex;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:18px}.tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px}.tab{background:none;color:var(--muted);border:0;border-radius:9px;padding:11px 25px}.tab.active{background:var(--mint);color:#14251d;font-weight:700}label.field{display:grid;gap:7px;font-size:12px;color:var(--muted)}input[type=number],select{color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;width:125px}select{width:180px}label.preset-field{width:100%}#preset{width:100%;max-width:620px}#minutes{width:100px}input[readonly]{color:var(--mint)}.toggles{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:2px 0 0}input[type=checkbox]{accent-color:var(--mint)}
+.timers{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}.label{color:var(--muted);font-size:13px}.timer-main{padding:28px}.timer-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.status{font-size:12px;color:var(--mint);border-radius:24px;background:#213a30;padding:6px 12px}.digits{font-variant-numeric:tabular-nums;font-size:clamp(70px,9vw,112px);font-weight:650;line-height:1.15;letter-spacing:-.06em;margin:18px 0}.digits small{font-size:.36em;margin-left:5px;letter-spacing:0;color:var(--muted)}.danger{color:var(--red)!important}.track{height:6px;background:var(--bg);border-radius:5px;overflow:hidden}.fill{height:100%;width:100%;background:var(--mint);transition:width .15s linear}.fill.danger{background:var(--red)}.meta{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:12px;color:var(--muted)}
+.question-panel{background:linear-gradient(145deg,#20372e,#192126 70%)}.question-panel.overdue{border-color:var(--red)}.question-panel .digits{margin-bottom:10px}.hint{font-size:13px;line-height:1.7;color:var(--muted);min-height:44px;margin:12px 0 0}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 12px}button.action{border:1px solid var(--line);border-radius:12px;padding:13px 20px;background:var(--panel);color:var(--text)}button.primary{background:var(--mint);border-color:var(--mint);color:#12261e;font-weight:700}button.cut{border-color:#795055;color:#ffacb2}.keyboard{color:var(--muted);font-size:12px;margin-bottom:26px}
+.history{margin-top:22px}.history-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h2{font-size:18px;margin:0}.summary{color:var(--muted);font-size:12px}.legend{display:flex;gap:18px;font-size:12px;color:var(--muted);margin:16px 0}.dot{display:inline-block;width:8px;height:8px;background:var(--mint);border-radius:50%;margin-right:6px}.dot.red{background:var(--red)}
+.chart-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:12px 0 18px}.chart{height:200px;display:flex;align-items:end;gap:8px;padding:24px 18px 30px;min-width:100%}.bar-slot{height:100%;min-width:34px;flex:1;max-width:70px;position:relative;display:flex;align-items:end;justify-content:center}.bar{background:var(--mint);width:75%;border-radius:5px 5px 0 0;min-height:3px;position:relative}.bar.cut{background:var(--red)}.bar-value{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:10px;white-space:nowrap;color:var(--muted)}.bar-label{position:absolute;bottom:-21px;font-size:10px;color:var(--muted)}.target-mark{position:absolute;border-top:2px dashed var(--gold);width:100%;left:0;pointer-events:none}.empty{font-size:13px;color:var(--muted);align-self:center;margin:auto;text-align:center;line-height:1.8}
+.table-wrap{overflow-x:auto;max-height:340px}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th,td{text-align:right;padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-size:11px;color:var(--muted);background:var(--panel);position:sticky;top:0}td.cut-text{color:var(--red)}.note{font-size:12px;line-height:1.8;color:var(--muted);margin-top:18px}dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:25px;max-width:420px}dialog::backdrop{background:#0009}dialog p{line-height:1.7}
+@media(max-width:700px){main{padding:22px 15px}.heading{align-items:start}.badge{font-size:11px;padding:7px 10px}h1{font-size:22px}.timers{grid-template-columns:1fr}.timer-main{padding:22px}.digits{font-size:76px;margin:12px 0}.settings{gap:12px;padding:18px}.tab{padding:10px 20px}.controls button{flex:1;min-width:120px}.keyboard{line-height:1.8}}
+
+/* Keep controls readable without input zoom on touch devices. */
+input,select{font-size:16px;min-height:44px;max-width:100%}button{touch-action:manipulation}main,.panel,.timers>section{min-width:0}.heading{flex-wrap:wrap}.badge{max-width:100%;line-height:1.6}.field{min-width:0}.preset-detail{line-height:1.7;overflow-wrap:anywhere;font-size:13px}.saved-history,.trends{margin-top:22px}.storage-note{margin:12px 0}.form-error{color:var(--red);font-size:13px;line-height:1.7;overflow-wrap:anywhere}.form-error:empty{display:none}.saved-table{max-height:400px}.company-cell{text-align:left;white-space:normal;min-width:130px;max-width:250px;overflow-wrap:anywhere}.empty-cell{text-align:left;color:var(--muted);white-space:normal;line-height:1.8}.row-actions{white-space:nowrap}.row-actions .action{padding:9px 12px;margin:0 3px;min-height:44px;font-size:14px}.trend-filters{display:flex;gap:16px;margin:18px 0;flex-wrap:wrap}.trend-summary{display:grid;gap:8px}.trend-summary p{margin:0;line-height:1.7;font-size:14px;overflow-wrap:anywhere}.bar-slot{min-width:64px}.trend-slot{gap:4px;min-width:64px}.trend-slot .bar{width:38%}.trend-slot .zero-bar{min-height:0}.trend-slot .bar-value{font-size:10px}.toggles label{display:flex;align-items:center;gap:8px;min-height:44px}.toggles input[type=checkbox]{width:20px;height:20px;min-height:0;flex:0 0 20px;margin:0}.trend-chart{display:block;height:220px;padding:0;overflow:hidden}.trend-chart svg{display:block;width:100%;height:220px}.legend{flex-wrap:wrap;line-height:1.8}dialog{width:calc(100% - 30px);max-width:480px;max-height:calc(100dvh - 30px);overflow-y:auto;margin:auto}dialog .field{margin-top:16px;gap:8px}dialog input,dialog select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;width:100%;min-width:0}dialog p{overflow-wrap:anywhere}.table-wrap,.chart-wrap{width:100%;min-width:0;overscroll-behavior-x:contain}#deleteDescription{white-space:normal}
+@media(max-width:700px){.settings>.tabs{width:100%}.tabs .tab{flex:1}.settings>.field:not(.preset-field){flex:1 1 130px}.settings input,.settings select{width:100%}.settings .toggles{line-height:1.8}.heading{gap:12px}.heading h1{line-height:1.4}.badge{font-size:12px}.trend-filters>.field{flex:1 1 110px}.trend-filters select{width:100%}.panel{padding:18px}.timer-main{padding:22px}.digits{font-size:clamp(56px,17vw,76px)}.timer-top{flex-wrap:wrap}.meta{flex-wrap:wrap;line-height:1.7}.hint{min-height:0}.controls{gap:8px}.controls .action{min-height:48px}.row-actions .action{font-size:16px}dialog{padding:20px}.keyboard{font-size:12px}}
+@media(min-width:701px) and (max-width:900px){.digits{font-size:clamp(65px,9vw,80px)}.timer-main{padding:22px}.heading{gap:12px}}
+
+</style>
+</head>
+<body>
+<main>
+<header class="heading"><div><div class="eyebrow">TAMATEBAKO / PACE TIMER</div><h1>玉手箱 損切タイマー</h1></div><span class="badge" id="formatBadge">言語15分 / 計数15分</span></header>
+<section class="panel settings" aria-label="タイマー設定">
+<label class="field preset-field">検査の構成<select id="preset"><option value="short">① 言語15分・計数15分</option><option value="long">② 言語25分・計数35分</option></select><span class="preset-detail" id="presetDetail">言語29問・15分 ／ 計数32問・15分</span></label>
+<div class="tabs" role="group" aria-label="科目"><button class="tab active" id="language" aria-pressed="true">言語</button><button class="tab" id="math" aria-pressed="false">計数</button></div>
+<label class="field">問題数<input id="count" type="number" value="29" readonly></label>
+<label class="field">制限時間（分）<input id="minutes" type="number" value="15" readonly></label>
+<label class="field">損切時間の決め方<select id="mode"><option value="adaptive">自動配分</option><option value="fixed">固定秒数</option></select></label>
+<label class="field">固定の損切秒数<input id="seconds" type="number" min="1" max="2100" step="0.1" value="30" disabled></label>
+<div class="toggles"><label><input id="sound" type="checkbox" checked> 合図音</label><label><input id="auto" type="checkbox"> 時間切れで自動損切</label></div>
+</section>
+<div class="timers">
+<section class="panel timer-main"><div class="timer-top"><span class="label">試験の残り時間</span><span id="status" class="status" role="status">準備完了</span></div><div class="digits" id="total">15:00</div><div class="track"><div class="fill" id="totalFill"></div></div><div class="meta"><span id="progress">0 / 29問を記録</span><span id="average">目安 31.0秒 / 問</span></div></section>
+<section class="panel timer-main question-panel" id="questionPanel"><div class="timer-top"><span class="label" id="questionLabel">第1問の損切まで</span><span class="label" id="budget">上限 31.0秒</span></div><div class="digits" id="question">31.0<small>秒</small></div><div class="track"><div class="fill" id="questionFill"></div></div><p class="hint" id="hint">開始するとカウントダウンします。残り15秒未満で赤字に変わります。</p></section>
+</div>
+<div class="controls"><button class="action primary" id="start">開始</button><button class="action" id="answer" disabled>回答済み → 次問</button><button class="action cut" id="cut" disabled>損切 → 次問</button><button class="action" id="pause" disabled>一時停止</button><button class="action" id="reset">リセット</button></div>
+<div class="keyboard">Space：開始 / 一時停止 / 再開　　Enter：回答済み　　S：損切</div>
+<section class="panel history" aria-label="ラップ記録">
+<div class="history-head"><h2>各問のラップ</h2><span class="summary" id="summary">回答 0問 · 損切 0問</span><button class="action" id="csv" disabled>CSV保存</button></div>
+<div class="legend"><span><i class="dot"></i>回答済み</span><span><i class="dot red"></i>損切 / 終了時の未回答</span><span>破線：各問の損切上限</span></div>
+<div class="chart-wrap"><div class="chart" id="chart" role="img" aria-label="ラップ記録なし"><div class="empty">回答・損切のたびに、所要時間を棒グラフで表示します。</div></div></div>
+<div class="table-wrap"><table><thead><tr><th>問題</th><th>区切り</th><th>ラップ</th><th>損切上限</th><th>経過合計</th><th>試験の残り</th></tr></thead><tbody id="laps"></tbody></table></div>
+</section>
+
+<section class="panel saved-history" aria-label="保存した履歴">
+<div class="history-head"><h2>保存した履歴</h2></div>
+<p class="note storage-note">履歴はこのブラウザー内に保存します。ブラウザーのデータを消すと履歴も消えます。端末やブラウザーをまたいだ共有はできません。</p>
+<p id="historyError" class="form-error" role="status"></p>
+<div class="table-wrap saved-table"><table><thead><tr><th>日時</th><th>受験企業</th><th>構成</th><th>科目</th><th>経過合計</th><th>操作</th></tr></thead><tbody id="savedRows"></tbody></table></div>
+</section>
+<section class="panel trends" aria-label="履歴全体の傾向">
+<div class="history-head"><h2>履歴全体の傾向</h2><span class="summary" id="trendCount">対象 0件</span></div>
+<div class="trend-filters"><label class="field">構成<select id="trendPreset"><option value="short">①</option><option value="long">②</option></select></label><label class="field">科目<select id="trendSubject"><option value="language">言語</option><option value="math">計数</option></select></label></div>
+<div class="trend-summary"><p id="longestLap">平均タイムが最も長い問：—</p><p id="latestCut">損切の遅れが最も大きい問：—</p></div>
+<p class="note">同じ構成・科目の履歴をすべて集計します。平均損切遅れは、損切した問で上限を超えた秒数の平均です。時間だけで集中力の原因を断定することはできません。</p>
+<div class="legend"><span><i class="dot"></i>平均タイム</span><span><i class="dot red"></i>平均損切遅れ</span></div>
+<div class="chart-wrap"><div class="chart trend-chart" id="trendChart" role="img" aria-label="履歴なし"></div></div>
+<div class="table-wrap"><table><thead><tr><th>問題</th><th>記録数</th><th>平均タイム</th><th>損切回数</th><th>平均損切遅れ</th></tr></thead><tbody id="trendRows"></tbody></table></div>
+</section>
+<p class="note">①は言語29問・15分／計数32問・15分、②は言語52問・25分／計数40問・35分です。構成と科目を選ぶと、問題数・制限時間が自動で切り替わります。「自動配分」は、残り時間を残り問題数で割り、次問へ進むたびに損切上限を計算し直します。タイマー終了後、日時・受験企業・①／②を入力して履歴を保存します。保存した履歴は、科目や構成を切り替えても残ります。<br>合図音を使う場合は端末の音量も確認してください。別タブや画面ロック中は合図が遅れる場合があります。正確な合図のため、この画面を表示したまま使ってください。</p>
+</main>
+<dialog id="confirmReset"><h2>記録を消してリセットしますか？</h2><p>現在のタイマーとラップ記録を消します。残したい場合は、先にCSV保存してください。</p><div class="controls"><button class="action" id="cancelReset">戻る</button><button class="action cut" id="doReset">リセットする</button></div></dialog>
+
+<dialog id="recordDialog" aria-labelledby="recordTitle">
+<h2 id="recordTitle">今回の記録を保存</h2>
+<form id="recordForm">
+<label class="field">日時<input id="recordDate" type="datetime-local" required></label>
+<label class="field">受験企業<input id="recordCompany" type="text" maxlength="120" required autocomplete="organization"></label>
+<label class="field">構成<select id="recordPreset"><option value="short">①</option><option value="long">②</option></select></label>
+<p id="recordError" class="form-error" role="status"></p>
+<div class="controls"><button class="action primary" type="submit" id="recordSave">保存</button><button class="action" type="button" id="recordCancel" hidden>戻る</button></div>
+</form>
+</dialog>
+<dialog id="deleteDialog" aria-labelledby="deleteTitle"><h2 id="deleteTitle">この履歴を削除しますか？</h2><p id="deleteDescription"></p><div class="controls"><button class="action" id="deleteCancel">戻る</button><button class="action cut" id="deleteConfirm">削除する</button></div></dialog>
+<script>
+"use strict";
+// TIMER_ENGINE_START
+class PaceTimer {
+  constructor(count, mode, seconds, totalSeconds = 900, now = () => Date.now()) {
+    this.count = count; this.mode = mode; this.seconds = seconds; this.totalSeconds = totalSeconds; this.now = now;
+    this.state = "ready"; this.accumulated = 0; this.anchor = 0;
+    this.questionStart = 0; this.laps = []; this.warned = false;
+    this.budget = this.nextBudget();
+  }
+  elapsed() { return this.accumulated + (this.state === "running" ? Math.max(0, (this.now() - this.anchor) / 1000) : 0); }
+  remaining() { return Math.max(0, this.totalSeconds - this.elapsed()); }
+  nextBudget() { return Math.min(this.remaining(), this.mode === "fixed" ? this.seconds : this.remaining() / Math.max(1, this.count - this.laps.length)); }
+  start() { if (this.state !== "ready" && this.state !== "paused") return; this.anchor = this.now(); this.state = "running"; }
+  pause() { if (this.state !== "running") return; this.accumulated = this.elapsed(); this.state = "paused"; }
+  record(reason, end = this.elapsed()) {
+    end = Math.min(this.totalSeconds, end);
+    this.laps.push({number:this.laps.length + 1, reason, lap:Math.max(0, end - this.questionStart), budget:this.budget, elapsed:end, remaining:Math.max(0, this.totalSeconds - end)});
+    this.questionStart = end; this.warned = false;
+    if (this.laps.length >= this.count || end >= this.totalSeconds) { this.accumulated = end; this.state = "finished"; }
+    else this.budget = this.nextBudget();
+  }
+  advance(reason) {
+    if (this.state !== "running") return;
+    if (this.elapsed() >= this.totalSeconds) { this.record("試験時間終了", this.totalSeconds); return; }
+    this.record(reason);
+  }
+  tick(auto) {
+    if (this.state !== "running") return "";
+    if (this.elapsed() >= this.totalSeconds) { this.record("試験時間終了", this.totalSeconds); return "finish"; }
+    if (this.elapsed() - this.questionStart >= this.budget && !this.warned) {
+      this.warned = true;
+      if (auto) this.advance("自動損切");
+      return this.state === "finished" ? "finish" : "cut";
+    }
+    return "";
+  }
+}
+// TIMER_ENGINE_END
+const $ = id => document.getElementById(id);
+const presets = {
+  short:{language:{count:29,minutes:15},math:{count:32,minutes:15}},
+  long:{language:{count:52,minutes:25},math:{count:40,minutes:35}}
+};
+const configs = {language:{mode:"adaptive",seconds:30},math:{mode:"adaptive",seconds:30}};
+let preset = "short", subject = "language", timer, audioContext, pendingReset = null, lastLapCount = -1;
+let completionRecorded = false, sessionStartedAt = null;
+try {
+  const saved = JSON.parse(localStorage.getItem("tamatebako-settings-v3") || "null");
+  if (saved) {
+    if (Object.hasOwn(presets,saved.preset)) preset = saved.preset;
+    for (const key of ["language","math"]) {
+      const c = saved.subjects?.[key];
+      if (c && ["adaptive","fixed"].includes(c.mode) && Number.isFinite(c.seconds) && c.seconds >= 1 && c.seconds <= 2100) configs[key] = {mode:c.mode,seconds:c.seconds};
+    }
+  }
+} catch {}
+function saveSettings() { try { localStorage.setItem("tamatebako-settings-v3", JSON.stringify({preset,subjects:configs})); } catch {} }
+function readSettings() {
+  const seconds = Number($("seconds").value);
+  if (!Number.isFinite(seconds) || seconds < 1 || seconds > timer.totalSeconds) { $("seconds").reportValidity(); return false; }
+  configs[subject] = {mode:$("mode").value,seconds}; saveSettings(); return true;
+}
+function setup() {
+  const c = configs[subject], p = presets[preset][subject];
+  c.seconds = Math.min(c.seconds,p.minutes*60);
+  $("preset").value = preset; $("count").value = p.count; $("minutes").value = p.minutes;
+  $("mode").value = c.mode; $("seconds").value = c.seconds; $("seconds").max = p.minutes*60;
+  $("formatBadge").textContent = "言語"+presets[preset].language.minutes+"分 / 計数"+presets[preset].math.minutes+"分";
+  timer = new PaceTimer(p.count,c.mode,c.seconds,p.minutes*60);
+  lastLapCount = -1; completionRecorded = false; sessionStartedAt = null;
+  $("presetDetail").textContent = "言語"+presets[preset].language.count+"問・"+presets[preset].language.minutes+"分 ／ 計数"+presets[preset].math.count+"問・"+presets[preset].math.minutes+"分";
+  for (const key of ["language","math"]) { $(key).classList.toggle("active",key === subject); $(key).setAttribute("aria-pressed",String(key === subject)); }
+  render();
+}
+function clockText(seconds) { const s = Math.ceil(Math.max(0,seconds)); return Math.floor(s / 60).toString().padStart(2,"0") + ":" + (s % 60).toString().padStart(2,"0"); }
+function duration(seconds) { return seconds.toFixed(1) + "秒"; }
+function unlockSound() {
+  if (!$("sound").checked) return;
+  try {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+  } catch {}
+}
+function beep(finish = false) {
+  if (!$("sound").checked || !audioContext || audioContext.state !== "running") return;
+  try {
+    const t = audioContext.currentTime;
+    for (let i = 0; i < (finish ? 3 : 2); i++) {
+      const o = audioContext.createOscillator(), g = audioContext.createGain();
+      o.type = "sine"; o.frequency.value = finish ? 660 : 880;
+      g.gain.setValueAtTime(0,t+i*.24); g.gain.linearRampToValueAtTime(.18,t+i*.24+.015); g.gain.exponentialRampToValueAtTime(.001,t+i*.24+.18);
+      o.connect(g); g.connect(audioContext.destination); o.start(t+i*.24); o.stop(t+i*.24+.2);
+    }
+  } catch {}
+}
+function render() {
+  const state = timer.state, ready = state === "ready", running = state === "running", paused = state === "paused", finished = state === "finished";
+  const remain = timer.remaining(), qElapsed = Math.max(0,timer.elapsed()-timer.questionStart);
+  const qRemain = finished ? 0 : Math.max(0,timer.budget-qElapsed);
+  const danger = !finished && qRemain < 15, overdue = !finished && !ready && qElapsed >= timer.budget;
+  $("total").textContent = clockText(remain);
+  $("total").classList.toggle("danger",remain < 60);
+  $("totalFill").style.width = (remain/timer.totalSeconds*100) + "%";
+  $("totalFill").classList.toggle("danger",remain < 60);
+  $("status").textContent = {ready:"準備完了",running:"実行中",paused:"一時停止中",finished:remain === 0 ? (timer.totalSeconds/60)+"分終了" : "全問記録済み"}[state];
+  $("questionLabel").textContent = finished ? "今回の記録が完了しました" : "第" + (timer.laps.length+1) + "問の損切まで";
+  $("question").replaceChildren(document.createTextNode(qRemain.toFixed(1)),Object.assign(document.createElement("small"),{textContent:"秒"}));
+  $("question").classList.toggle("danger",danger);
+  $("questionFill").classList.toggle("danger",danger);
+  $("questionFill").style.width = (timer.budget > 0 ? Math.max(0,qRemain/timer.budget)*100 : 0) + "%";
+  $("questionPanel").classList.toggle("overdue",overdue);
+  $("budget").textContent = "上限 " + duration(timer.budget);
+  $("progress").textContent = timer.laps.length + " / " + timer.count + "問を記録";
+  $("average").textContent = finished ? "所要時間 " + clockText(timer.elapsed()) : "残りの目安 " + duration(remain / Math.max(1,timer.count-timer.laps.length)) + " / 問";
+  $("hint").textContent = finished ? "ラップを確認できます。CSV保存で記録を残せます。" : overdue ? "損切時間です。「損切 → 次問」で区切ってください。超過 " + duration(qElapsed-timer.budget) : paused ? "停止中です。再開すると続きから計測します。" : ready ? "開始するとカウントダウンします。残り15秒未満で赤字に変わります。" : "回答できたら「回答済み」、見切る場合は「損切」で次へ進みます。";
+  $("start").disabled = running || finished; $("start").textContent = paused ? "再開" : "開始";
+  $("pause").disabled = !running; $("answer").disabled = !running; $("cut").disabled = !running;
+  $("mode").disabled = !ready;
+  for (const id of ["preset","language","math"]) $(id).disabled = running || paused;
+  $("seconds").disabled = !ready || $("mode").value !== "fixed";
+  $("csv").disabled = timer.laps.length === 0;
+  if (lastLapCount !== timer.laps.length) { renderLaps(); lastLapCount = timer.laps.length; }
+  if (finished && !completionRecorded && !$("recordDialog").open && !$("deleteDialog").open) openRecord();
+}
+function renderLaps() {
+  const laps = timer.laps, answered = laps.filter(l => l.reason === "回答済み").length;
+  $("summary").textContent = "回答 " + answered + "問 · 損切 " + laps.filter(l => l.reason.includes("損切")).length + "問" + (laps.some(l => l.reason === "試験時間終了") ? " · 終了時未回答 1問" : "");
+  $("laps").replaceChildren(); $("chart").replaceChildren();
+  $("chart").setAttribute("aria-label",laps.length ? laps.map(l => "第"+l.number+"問 "+l.reason+" "+duration(l.lap)).join("、") : "ラップ記録なし");
+  if (!laps.length) { const empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "回答・損切のたびに、所要時間を棒グラフで表示します。"; $("chart").append(empty); return; }
+  const max = Math.max(1,...laps.map(l => Math.max(l.lap,l.budget))) * 1.2;
+  for (const lap of laps) {
+    const row = document.createElement("tr");
+    [String(lap.number),lap.reason,duration(lap.lap),duration(lap.budget),clockText(lap.elapsed),clockText(lap.remaining)].forEach((value,i) => { const td = document.createElement("td"); td.textContent = value; if (i === 1 && lap.reason !== "回答済み") td.className = "cut-text"; row.append(td); });
+    $("laps").prepend(row);
+    const slot = document.createElement("div"); slot.className = "bar-slot";
+    const bar = document.createElement("div"); bar.className = "bar" + (lap.reason !== "回答済み" ? " cut" : ""); bar.style.height = (lap.lap/max*100) + "%"; bar.title = "第"+lap.number+"問 / "+lap.reason+" / "+duration(lap.lap)+" / 上限 "+duration(lap.budget);
+    const value = document.createElement("span"); value.className = "bar-value"; value.textContent = duration(lap.lap); bar.append(value);
+    const mark = document.createElement("div"); mark.className = "target-mark"; mark.style.bottom = (lap.budget/max*100)+"%";
+    const label = document.createElement("span"); label.className = "bar-label"; label.textContent = String(lap.number);
+    slot.append(bar,mark,label); $("chart").append(slot);
+  }
+  $("chart").parentElement.scrollLeft = $("chart").parentElement.scrollWidth;
+}
+function start() {
+  if (timer.state === "finished" || timer.state === "running") return;
+  if (timer.state === "ready") { if (!readSettings()) return; setup(); }
+  if (!sessionStartedAt) sessionStartedAt = localDateTime();
+  unlockSound(); timer.start(); render();
+}
+function advance(reason) { const wasRunning = timer.state === "running"; timer.advance(reason); if (wasRunning && timer.state === "finished") beep(true); render(); }
+$("start").addEventListener("click",start);
+$("pause").addEventListener("click",() => { if (timer.tick($("auto").checked)) beep(timer.state === "finished"); timer.pause(); render(); });
+$("answer").addEventListener("click",() => advance("回答済み"));
+$("cut").addEventListener("click",() => advance("損切"));
+$("sound").addEventListener("change",unlockSound);
+for (const id of ["mode","seconds"]) $(id).addEventListener("change",() => { if (timer.state === "ready" && readSettings()) setup(); });
+function requestReset(nextSubject = subject, nextPreset = preset) {
+  if (timer.state === "ready" && !timer.laps.length) { subject = nextSubject; preset = nextPreset; setup(); saveSettings(); return; }
+  pendingReset = {subject:nextSubject,preset:nextPreset}; $("preset").value = preset; $("confirmReset").showModal();
+}
+$("reset").addEventListener("click",() => requestReset());
+$("cancelReset").addEventListener("click",() => { pendingReset = null; $("confirmReset").close(); });
+$("doReset").addEventListener("click",() => {
+  if (pendingReset) { subject = pendingReset.subject; preset = pendingReset.preset; }
+  pendingReset = null; $("confirmReset").close(); setup(); saveSettings();
+});
+for (const key of ["language","math"]) $(key).addEventListener("click",() => { if (key !== subject) requestReset(key); });
+$("preset").addEventListener("change",() => {
+  const selected = $("preset").value;
+  if (!Object.hasOwn(presets,selected)) { $("preset").value = preset; return; }
+  if (selected !== preset) requestReset(subject,selected);
+});
+$("csv").addEventListener("click",() => {
+  const rows = [["構成","制限時間分","科目","問題","区切り","ラップ秒","損切上限秒","経過合計秒","試験の残り秒"],...timer.laps.map(l => [preset === "short" ? "言語29問15分・計数32問15分" : "言語52問25分・計数40問35分",timer.totalSeconds/60,subject === "language" ? "言語" : "計数",l.number,l.reason,l.lap.toFixed(1),l.budget.toFixed(1),l.elapsed.toFixed(1),l.remaining.toFixed(1)])];
+  const blob = new Blob(["\uFEFF"+rows.map(row => row.join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "玉手箱_"+(preset === "short" ? "15分構成" : "25分35分構成")+"_"+(subject === "language" ? "言語" : "計数")+"_ラップ_"+new Date().toISOString().replace(/[:.]/g,"-")+".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
+});
+document.addEventListener("keydown",event => {
+  if ($("recordDialog").open || $("deleteDialog").open || event.repeat || event.ctrlKey || event.altKey || event.metaKey || $("confirmReset").open || ["INPUT","SELECT","TEXTAREA"].includes(event.target.tagName)) return;
+  if (event.code === "Space") { event.preventDefault(); if (timer.state === "running") $("pause").click(); else start(); }
+  else if (event.key === "Enter") { event.preventDefault(); advance("回答済み"); }
+  else if (event.key.toLowerCase() === "s") { event.preventDefault(); advance("損切"); }
+});
+setInterval(() => { const signal = timer.tick($("auto").checked); if (signal) beep(signal === "finish"); if (timer.state === "running" || signal || (timer.state === "finished" && !completionRecorded)) render(); },100);
+document.addEventListener("visibilitychange",() => { const signal = timer.tick($("auto").checked); if (signal) beep(signal === "finish"); render(); });
+
+const HISTORY_KEY = "tamatebako-history-v1";
+let savedRecords = [], editingRecordId = null, deletingRecordId = null;
+try {
+  const raw = localStorage.getItem(HISTORY_KEY);
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error("Invalid history");
+    savedRecords = parsed.filter(r => r && typeof r.id === "string" && typeof r.dateTime === "string" && typeof r.company === "string" && Object.hasOwn(presets,r.preset) && ["language","math"].includes(r.subject) && Number.isFinite(r.elapsed) && Number.isFinite(r.totalSeconds) && Array.isArray(r.laps) && r.laps.every(l => Number.isInteger(l.number) && l.number > 0 && Number.isFinite(l.lap) && l.lap >= 0 && Number.isFinite(l.budget) && l.budget >= 0 && typeof l.reason === "string"));
+  }
+} catch { $("historyError").textContent = "履歴を読み込めませんでした。ブラウザーの保存設定を確認してください。"; }
+function localDateTime(date = new Date()) {
+  const p = n => String(n).padStart(2,"0");
+  return date.getFullYear()+"-"+p(date.getMonth()+1)+"-"+p(date.getDate())+"T"+p(date.getHours())+":"+p(date.getMinutes());
+}
+function persistRecords(next) {
+  try { localStorage.setItem(HISTORY_KEY,JSON.stringify(next)); savedRecords = next; $("historyError").textContent = ""; return true; }
+  catch { return false; }
+}
+function openRecord(record = null) {
+  editingRecordId = record ? record.id : null;
+  $("recordTitle").textContent = record ? "履歴を編集" : "今回の記録を保存";
+  $("recordDate").value = record ? record.dateTime : (sessionStartedAt || localDateTime());
+  $("recordCompany").value = record ? record.company : "";
+  $("recordPreset").value = record ? record.preset : preset;
+  $("recordCancel").hidden = !record;
+  $("recordError").textContent = "";
+  $("recordDialog").showModal();
+}
+$("recordDialog").addEventListener("cancel",event => { if (!editingRecordId) event.preventDefault(); });
+$("recordCancel").addEventListener("click",() => { if (editingRecordId) { editingRecordId = null; $("recordDialog").close(); render(); } });
+$("recordForm").addEventListener("submit",event => {
+  event.preventDefault();
+  if (!$("recordForm").reportValidity()) return;
+  const dateTime = $("recordDate").value, company = $("recordCompany").value.trim(), recordPreset = $("recordPreset").value;
+  if (!company || !dateTime || !Number.isFinite(new Date(dateTime).getTime()) || !Object.hasOwn(presets,recordPreset)) {
+    $("recordError").textContent = "日時・受験企業・構成を入力してください。"; return;
+  }
+  const existing = editingRecordId ? savedRecords.find(r => r.id === editingRecordId) : null;
+  if (editingRecordId && !existing) { $("recordError").textContent = "編集する履歴が見つかりません。"; return; }
+  const record = existing ? {...existing,dateTime,company,preset:recordPreset} : {
+    id:typeof crypto.randomUUID === "function" ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(36).slice(2),
+    dateTime,company,preset:recordPreset,subject,totalSeconds:timer.totalSeconds,questionCount:timer.count,
+    elapsed:Math.min(timer.totalSeconds,timer.elapsed()),laps:timer.laps.map(l => ({...l}))
+  };
+  const next = existing ? savedRecords.map(r => r.id === record.id ? record : r) : [...savedRecords,record];
+  if (!persistRecords(next)) { $("recordError").textContent = "履歴を保存できませんでした。ブラウザーの保存設定や空き容量を確認してください。"; return; }
+  if (!existing) completionRecorded = true;
+  editingRecordId = null; $("recordDialog").close();
+  $("trendPreset").value = record.preset; $("trendSubject").value = record.subject;
+  renderSavedRecords(); renderTrends(); render();
+});
+function renderSavedRecords() {
+  $("savedRows").replaceChildren();
+  if (!savedRecords.length) {
+    const row = document.createElement("tr"), cell = document.createElement("td");
+    cell.colSpan = 6; cell.className = "empty-cell"; cell.textContent = "保存した履歴はありません。タイマー終了後に記録できます。";
+    row.append(cell); $("savedRows").append(row); return;
+  }
+  for (const record of [...savedRecords].sort((a,b) => b.dateTime.localeCompare(a.dateTime))) {
+    const row = document.createElement("tr");
+    [record.dateTime.replace("T"," "),record.company,record.preset === "short" ? "①" : "②",record.subject === "language" ? "言語" : "計数",duration(record.elapsed)].forEach((value,i) => {
+      const cell = document.createElement("td"); cell.textContent = value; if (i === 1) cell.className = "company-cell"; row.append(cell);
+    });
+    const actions = document.createElement("td"); actions.className = "row-actions";
+    const edit = document.createElement("button"); edit.type = "button"; edit.className = "action"; edit.textContent = "編集"; edit.setAttribute("aria-label",record.company+" "+record.dateTime.replace("T"," ")+"の履歴を編集");
+    edit.addEventListener("click",() => openRecord(record));
+    const remove = document.createElement("button"); remove.type = "button"; remove.className = "action cut"; remove.textContent = "削除"; remove.setAttribute("aria-label",record.company+" "+record.dateTime.replace("T"," ")+"の履歴を削除");
+    remove.addEventListener("click",() => {
+      deletingRecordId = record.id; $("deleteDescription").textContent = record.dateTime.replace("T"," ")+"　"+record.company+"（"+(record.preset === "short" ? "①" : "②")+"・"+(record.subject === "language" ? "言語" : "計数")+"）";
+      $("deleteDialog").showModal();
+    });
+    actions.append(edit,remove); row.append(actions); $("savedRows").append(row);
+  }
+}
+$("deleteCancel").addEventListener("click",() => { deletingRecordId = null; $("deleteDialog").close(); render(); });
+$("deleteConfirm").addEventListener("click",() => {
+  if (!persistRecords(savedRecords.filter(r => r.id !== deletingRecordId))) { $("historyError").textContent = "履歴を削除できませんでした。ブラウザーの保存設定を確認してください。"; $("deleteDialog").close(); return; }
+  deletingRecordId = null; $("deleteDialog").close(); renderSavedRecords(); renderTrends(); render();
+});
+function aggregateRecords(records) {
+  const grouped = new Map();
+  for (const record of records) for (const lap of record.laps) {
+    if (!grouped.has(lap.number)) grouped.set(lap.number,{number:lap.number,count:0,sum:0,cuts:0,lateSum:0});
+    const g = grouped.get(lap.number);
+    g.count++; g.sum += lap.lap;
+    if (lap.reason.includes("損切")) { g.cuts++; g.lateSum += Math.max(0,lap.lap-lap.budget); }
+  }
+  return [...grouped.values()].sort((a,b) => a.number-b.number).map(g => ({...g,average:g.sum/g.count,lateAverage:g.cuts ? g.lateSum/g.cuts : null}));
+}
+function renderTrends() {
+  const records = savedRecords.filter(r => r.preset === $("trendPreset").value && r.subject === $("trendSubject").value);
+  const groups = aggregateRecords(records);
+  $("trendCount").textContent = "対象 "+records.length+"件";
+  $("trendRows").replaceChildren(); $("trendChart").replaceChildren();
+  const longest = groups.reduce((best,g) => !best || g.average > best.average ? g : best,null);
+  const latest = groups.filter(g => g.cuts).reduce((best,g) => !best || g.lateAverage > best.lateAverage ? g : best,null);
+  $("longestLap").textContent = "平均タイムが最も長い問："+(longest ? "第"+longest.number+"問・"+duration(longest.average) : "—");
+  $("latestCut").textContent = "損切の遅れが最も大きい問："+(latest && latest.lateAverage >= 0.05 ? "第"+latest.number+"問・"+duration(latest.lateAverage) : latest ? "遅れなし" : "損切の記録なし");
+  $("trendChart").setAttribute("aria-label",groups.length ? groups.map(g => "第"+g.number+"問 平均タイム"+duration(g.average)+" 平均損切遅れ"+(g.lateAverage === null ? "記録なし" : duration(g.lateAverage))).join("、") : "履歴なし");
+  if (!groups.length) { const empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "この構成・科目の履歴はありません。"; $("trendChart").append(empty); return; }
+  const max = Math.max(1,...groups.map(g => Math.max(g.average,g.lateAverage || 0))) * 1.2;
+  for (const g of groups) {
+    const row = document.createElement("tr");
+    [String(g.number),String(g.count),duration(g.average),String(g.cuts),g.lateAverage === null ? "—" : duration(g.lateAverage)].forEach(value => { const cell = document.createElement("td"); cell.textContent = value; row.append(cell); });
+    $("trendRows").append(row);
+  }
+  const width = Math.max(260,$("trendChart").clientWidth || 720), height = 220;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 "+width+" "+height); svg.setAttribute("aria-hidden","true");
+  const node = (tag,attrs,text) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,String(value));
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  const expected = presets[$("trendPreset").value][$("trendSubject").value].count;
+  const count = Math.max(expected,...groups.map(g => g.number)), left = 30, bottom = 186, plotHeight = 152;
+  const step = (width-left-12)/count;
+  svg.append(node("line",{x1:left,y1:bottom,x2:width-10,y2:bottom,stroke:"var(--line)"}));
+  svg.append(node("text",{x:5,y:20,fill:"var(--muted)","font-size":11},duration(max)));
+  svg.append(node("text",{x:5,y:190,fill:"var(--muted)","font-size":11},"0秒"));
+  for (const g of groups) {
+    const x = left+(g.number-1)*step;
+    const meanHeight = g.average/max*plotHeight;
+    const time = node("rect",{x:x+step*.08,y:bottom-meanHeight,width:step*.53,height:meanHeight,fill:"var(--mint)",rx:1});
+    time.append(node("title",{},"第"+g.number+"問 平均タイム "+duration(g.average)+"（"+g.count+"件）"));
+    svg.append(time);
+    if (g.lateAverage !== null && g.lateAverage > 0) {
+      const lateHeight = g.lateAverage/max*plotHeight;
+      const late = node("rect",{x:x+step*.66,y:bottom-lateHeight,width:step*.26,height:lateHeight,fill:"var(--red)",rx:1});
+      late.append(node("title",{},"第"+g.number+"問 平均損切遅れ "+duration(g.lateAverage)+"（"+g.cuts+"回）"));
+      svg.append(late);
+    }
+  }
+  for (const number of new Set([1,Math.ceil(count/4),Math.ceil(count/2),Math.ceil(count*3/4),count])) {
+    svg.append(node("text",{x:left+(number-.5)*step,y:208,fill:"var(--muted)","font-size":11,"text-anchor":"middle"},String(number)));
+  }
+  $("trendChart").append(svg);
+}
+window.addEventListener?.("resize",renderTrends);
+for (const id of ["trendPreset","trendSubject"]) $(id).addEventListener("change",renderTrends);
+
+setup();
+$("trendPreset").value = preset; $("trendSubject").value = subject;
+renderSavedRecords(); renderTrends();
+</script>
+</body>
+</html>
